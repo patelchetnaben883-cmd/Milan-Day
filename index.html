@@ -14,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 .wrap{max-width:420px;margin:0 auto}
 h1{font-size:34px;font-weight:800;margin:8px 0 16px;text-align:center;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.td{font-size:20px;font-weight:700;margin-bottom:6px}
 .t{display:block;white-space:nowrap;overflow:hidden;font-size:20px;font-weight:700;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;margin-bottom:10px}
 .boxes{display:flex;gap:8px}
 .boxes input{flex:1;min-width:0;width:100%;height:56px;font-size:28px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);padding:0}
@@ -22,6 +23,9 @@ h1{font-size:34px;font-weight:800;margin:8px 0 16px;text-align:center;background
 .fin{display:flex;gap:12px}
 .fin div{flex:1;text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
 .fin b{display:block;font-size:52px;color:var(--ok);line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 0;background:var(--bg);font-size:28px;font-weight:700;color:var(--ok)}
+.fin small{color:var(--muted);font-size:14px}
 button{width:100%;margin-top:12px;padding:16px;border-radius:12px;border:none;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7);color:#fff;font-size:22px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
 </head>
@@ -33,8 +37,9 @@ button{width:100%;margin-top:12px;padding:16px;border-radius:12px;border:none;ba
 <div class="boxes" id="boxes"></div>
 <button id="clr">ભૂંસો</button>
 </div>
-<div class="card" id="res" style="display:none">
-<div class="fin"><div><b id="c"></b></div><div><b id="d"></b></div></div>
+<div id="res" style="display:none">
+<div class="card"><div class="fin"><div><b id="c"></b></div><div><b id="d"></b></div></div></div>
+<div class="card"><div class="grid" id="grid"></div></div>
 </div>
 </div>
 <div class="credit">King of Jagdish Patel</div>
@@ -77,14 +82,16 @@ function calc(){
   var n=bx.map(function(b){return b.value});
   if(n.some(function(x){return x===''})){res.style.display='none';return}
   n=n.map(Number);
-  var A=last(n[0]+n[2]);
-  var B=last(n[3]+n[5]);
-  var C=last(A+1);
-  var D=last(B+1);
-  var E=last(A+B+C+D);
-  var F=last(E+5);
+  var A=last(n[0]+n[2]),B=last(n[3]+n[5]);
+  var C=last(A+1),D=last(B+1);
+  var E=last(A+B+C+D),F=last(E+5);
+  var G=last(n[0]+n[2]),H=last(n[3]+n[5]);
+  if(G===H)H=last(H+5);
   document.getElementById('c').textContent=E;
   document.getElementById('d').textContent=F;
+  var pairs=[[E,E],[E,F],[F,F],[F,E],[G,E],[G,F],[E,G],[F,G],[H,E],[H,F],[E,H],[F,H]];
+  var seen={},uniq=[];pairs.forEach(function(p){var s=''+p[0]+p[1];if(!seen[s]){seen[s]=1;uniq.push(s)}});
+  document.getElementById('grid').innerHTML=uniq.map(function(s){return '<div>'+s+'</div>'}).join('');
   res.style.display='block';
 }
 document.getElementById('clr').onclick=function(){bx.forEach(function(b){b.value=''});bx[0].focus();calc()};
